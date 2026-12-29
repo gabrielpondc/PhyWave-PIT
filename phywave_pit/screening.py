@@ -24,7 +24,6 @@ def evaluate_validity_gates(
     g1_rebound = float(np.max(np.abs(post_v))) >= rebound_cap
     g2_ringing = float(np.std(tail_v)) >= tail_cap
     g3_drift = abs(float(np.median(tail_v))) >= baseline_cap
-    # Simple double-hit indicator: second near-incident positive peak > 0.65 within 0.35..1.1 m
     inc2 = (z_m >= 0.35) & (z_m <= 1.10)
     g4_double = bool(np.any(inc2) and float(np.max(v_1x[inc2])) >= 0.65)
     return {

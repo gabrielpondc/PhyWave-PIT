@@ -31,17 +31,14 @@ def project_llm_proposal(
     llm_idx = rank[llm_proposed_grade]
     clamped: list[str] = []
 
-    # Rule (a): prohibit downgrading confirmed periodic multi-defect or unexplained oscillation to Intact
     if llm_idx == 0 and (flags.i_multi_defect == 1 or flags.i_unexplained_osc == 1):
         llm_idx = max(llm_idx, rank["Moderate"] if flags.i_multi_defect == 1 else rank["Minor"])
         clamped.append("block_multidefect_or_osc_to_intact")
 
-    # Rule (b): prohibit bulge-recovery downgrade when I_shape == 0 or R_eff exceeds passive ceiling
     if llm_idx < s2_idx and (flags.i_shape == 0 or flags.r_eff > rebound_cap):
         llm_idx = s2_idx
         clamped.append("block_invalid_bulge_downgrade")
 
-    # Rule (c): prohibit 'visible toe' downgrade when kappa_toe == 0
     if llm_idx < s2_idx and flags.kappa_toe < 1.0:
         llm_idx = s2_idx
         clamped.append("block_downgrade_without_credible_toe")

@@ -44,8 +44,8 @@ class PileAssessment:
     impedance_ratio_beta: float
     stage2_grade: str
     final_grade: str
-    tier_code: str     # "I", "II", "III", or "IV"
-    tier_label: str    # e.g. "Tier II (Minor Defect)"
+    tier_code: str
+    tier_label: str
     safety_clamped: bool
 
 
@@ -61,7 +61,6 @@ def assess_pile(path: str | Path, proposed_llm_grade: str | None = None) -> Pile
     p = Path(path)
     rec = parse_pile_file(p)
 
-    # Stage 2a: Screen blows and select coherent medoid blow h*
     valid_idx = [
         i
         for i in range(rec.velocity_1x.shape[0])
@@ -73,7 +72,6 @@ def assess_pile(path: str | Path, proposed_llm_grade: str | None = None) -> Pile
     med_idx = pool_idx[local_med]
     tr = rec.velocity_1x[med_idx]
 
-    # Stage 2b/2c: Locate strongest same-polarity shaft echo over [1.2 m, 0.78 L]
     z = rec.depth_m
     shaft_mask = (z >= 1.2) & (z <= max(2.0, 0.78 * rec.design_length_m))
     if np.any(shaft_mask):
@@ -91,7 +89,6 @@ def assess_pile(path: str | Path, proposed_llm_grade: str | None = None) -> Pile
         kappa_toe=1.0,
     )
 
-    # Stage 3: Deterministic safety projection (defaults to Stage-2 grade when no LLM proposal is supplied)
     flags = PhysicsFlags(
         kappa_toe=0.0 if pk_a >= 0.25 else 1.0,
         i_shape=0,

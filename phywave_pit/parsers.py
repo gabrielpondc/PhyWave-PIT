@@ -30,19 +30,17 @@ class ParsedPileRecord:
     design_length_m: float
     wave_speed_m_s: float
     rep_blow_idx: int
-    depth_m: np.ndarray        # shape (N,)
-    velocity_1x: np.ndarray    # shape (M, N)
+    depth_m: np.ndarray
+    velocity_1x: np.ndarray
 
 
 def _integrate_to_velocity(accel: np.ndarray, dz: float, c_spd: float) -> np.ndarray:
     """Integrate acceleration trace along apparent depth back to particle velocity."""
     dt = (2.0 * dz) / max(1.0, c_spd)
-    # Remove trace DC offset so numerical integration produces zero linear drift
     a = accel - float(np.mean(accel))
     v = np.zeros_like(a, dtype=np.float64)
     if len(a) > 1:
         v[1:] = np.cumsum(0.5 * (a[:-1] + a[1:]) * dt)
-    # Re-anchor pre-trigger baseline to 0
     v -= float(np.median(v[: min(8, len(v))]))
     return v
 
@@ -101,11 +99,11 @@ def parse_v3_zit(path: Path) -> ParsedPileRecord:
         off += 6
         payload = buf[off : off + length]
         off += length
-        if tag == 0x0001:  # depth grid
+        if tag == 0x0001:
             depth_m = np.frombuffer(payload, dtype="<f4").astype(np.float64)
-        elif tag == 0x0002:  # per-blow gain table
+        elif tag == 0x0002:
             gains = np.frombuffer(payload, dtype="<f4").astype(np.float64)
-        elif 0x0100 <= tag < 0x0100 + m:  # int16 quantized blow acceleration
+        elif 0x0100 <= tag < 0x0100 + m:
             b_idx = tag - 0x0100
             q = np.frombuffer(payload, dtype="<i2").astype(np.float64)
             acc[b_idx, : len(q)] = q / max(1e-12, float(gains[b_idx]))
