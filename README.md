@@ -70,9 +70,9 @@ Aligned with regional four-grade pile inspection specifications (`JTG/T 3512-202
 
 ---
 
-## 5. Companion Open Reference Package (`PhyWave-PIT_OpenRelease_v3.zip`)
+## 5. Repository Structure and Reproducibility
 
-To support transparency and independent verification without disclosing confidential client information:
+To support transparency and independent verification without disclosing confidential client information, this repository provides:
 - **Unified tier-grading API (`phywave_pit/pipeline.py`):** Call `assess_pile(path)` on any supported extension (`.rui`, `.sss`, `.zit`, `.prt`, `.xml`, `.dt`) to obtain the final integrity tier (`Tier I`–`Tier IV`), reflection depth, and impedance ratio $\beta$.
-- **50 de-identified real field piles (`data/`):** `25` Intact (`Tier I`) + `25` clear Minor-defect (`Tier II`) multi-blow recordings spanning all five ecosystems (`V1`–`V5`) in vendor-neutral open containers carrying their matching extensions and physical channel encodings (zero Chinese text, company names, brand names, serial numbers, or client identifiers).
+- **50 de-identified real field piles (`data/`):** `25` Intact (`Tier I`) + `25` clear Minor-defect (`Tier II`) multi-blow recordings spanning all five ecosystems (`V1`–`V5`) in vendor-neutral open containers carrying their matching extensions and physical channel encodings.
 - **Reproducible evaluation:** Run `python evaluate.py` to parse and grade all 50 piles end-to-end (`49/50 = 98.0%` binary defect detection agreement).
